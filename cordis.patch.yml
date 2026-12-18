@@ -1,0 +1,4 @@
+# 天章 bundle patch：把插件挂进 profile 的层栈（行 id `tianzhang`）。
+- insert:
+    - id: tianzhang
+      name: 'dsh-tianzhang'

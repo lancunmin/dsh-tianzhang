@@ -1,0 +1,12 @@
+{
+  "name": "dsh-tianzhang",
+  "description": "天章 · 制度化 Agent 编排器 — 御前制度终端",
+  "version": "0.1.1",
+  "entry": {
+    "name": "tianzhang",
+    "inject": ["tools", "webServer"]
+  },
+  "client": {
+    "platform": "web"
+  }
+}
