@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>天章 · 制度化 Agent 编排器</title>
+<link rel="stylesheet" href="assets/theme.css" />
+<link rel="stylesheet" href="assets/tianzhang.css" />
+</head>
+<body>
+<div class="motion-stage" aria-hidden="true">
+  <canvas id="signalCanvas"></canvas>
+  <div class="mist"></div>
+  <div class="depth-grid"></div>
+  <div class="scanline"></div>
+</div>
+<button class="particle-toggle" id="motionToggle" type="button">◉ 动态层 · 开启</button>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="seal" id="brandSeal" aria-hidden="true"></div>
+      <div>
+        <h1>天章 · 制度化 Agent 编排器</h1>
+        <small>INSTITUTIONAL AGENT ORCHESTRATOR · DSH PLUGIN</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status" id="runtimeChip">正在接入 DeepSeek Harness…</span>
+      <div class="avatar" title="御前">朕</div>
+    </div>
+  </header>
+
+  <div class="content">
+    <aside class="sidebar">
+      <p class="side-label">御前诸司</p>
+      <nav class="nav" id="nav">
+        <button type="button" class="active" data-view="overview"><span class="num">01</span>制度图鉴</button>
+        <button type="button" data-view="run"><span class="num">02</span>议政运行</button>
+        <button type="button" data-view="designer"><span class="num">03</span>制度设计</button>
+        <button type="button" data-view="institutions"><span class="num">04</span>制度模块</button>
+        <button type="button" data-view="ledger"><span class="num">05</span>历代总表</button>
+        <button type="button" data-view="archive"><span class="num">06</span>史官卷宗</button>
+      </nav>
+      <div class="sidebar-note" id="sidebarNote">
+        <strong>今日朝报</strong>
+        <span id="sidebarNoteText">正在读取朝报…</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 01 · 制度图鉴 -->
+      <section id="overview" class="view active">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">御前总览 · 实时接入 DeepSeek Harness</div>
+            <h2>今日制度总表</h2>
+            <p>选一套政治制度，或自定义改动它。在对话里让天章开朝；在这里查看运行、处理御令、回滚检查点。</p>
+          </div>
+          <button type="button" class="primary" id="overviewGoRun">查看运行</button>
+        </div>
+        <div class="stats" id="statGrid"></div>
+        <div class="section-head">
+          <h3>政治制度图鉴</h3>
+          <span>点击应用所选制度 · 可选全局或仅当前对话</span>
+        </div>
+        <div class="scope-bar" id="scopeBar"></div>
+        <div class="template-grid" id="templateGrid"></div>
+        <div class="section-head">
+          <h3>我的制度</h3>
+          <span>自定义设计 · 可全局或仅当前对话应用 · 可导出导入 JSON</span>
+          <button type="button" class="ghost" id="overviewGoDesigner">打开制度设计器</button>
+        </div>
+        <div id="mySystemsOverview"></div>
+        <div class="section-head">
+          <h3>最近运行</h3>
+          <span id="recentHint">取最近 5 案 · 数据来自插件持久化</span>
+          <button type="button" class="ghost" id="overviewAllRuns">全部卷宗</button>
+        </div>
+        <div id="recentRuns"></div>
+      </section>
+
+      <!-- 02 · 议政运行 -->
+      <section id="run" class="view">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">议政运行 · 御前裁决</div>
+            <h2 id="runHeroTitle">请陛下御览</h2>
+            <p id="runHeroSub">正在读取运行…</p>
+          </div>
+          <button type="button" class="ghost" id="runRefresh">刷新朝报</button>
+        </div>
+        <div class="run-layout">
+          <div id="runMain"></div>
+          <aside id="runAside"></aside>
+        </div>
+      </section>
+
+      <!-- 03 · 制度设计 -->
+      <section id="designer" class="view">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">政治制度 · 自由编辑</div>
+            <h2>拆解与重铸</h2>
+            <p>拖动职位、拉线连接、增设或裁撤、改权改职；把一套历史原型改成你自己的朝廷。可保存版本、应用为全局或当前对话默认，并导出 JSON 分享或导入别人的设计。</p>
+          </div>
+          <button type="button" class="primary" id="designSave">保存制度</button>
+        </div>
+        <div class="designer-bar" id="designBar">
+          <div class="designer-bar-left">
+            <span class="scope-label">编辑底本</span>
+            <select id="designSource" aria-label="选择编辑底本"></select>
+            <input id="designName" class="designer-name" placeholder="制度名称" autocomplete="off" aria-label="制度名称" />
+          </div>
+          <div class="designer-bar-right">
+            <button type="button" class="tool" id="designSaveAs">另存为新制度</button>
+            <button type="button" class="tool" id="designExport">导出 JSON</button>
+            <button type="button" class="tool" id="designImport">导入 JSON</button>
+            <button type="button" class="tool danger" id="designDelete">删除此制度</button>
+          </div>
+        </div>
+        <div class="designer-status" id="designStatus"></div>
+        <div class="stage-strip designer-stages" id="designStages"></div>
+        <div class="editor-layout">
+          <div class="designer-main">
+            <div class="canvas" id="designCanvas" aria-label="制度关系画布">
+              <div class="canvas-hint" id="designCanvasHint"><span>拖动职位调整位置 · 拖空白处平移画布 · 滚轮缩放 · 从职位圆点拉线 · 点击职位编辑</span></div>
+              <svg class="edge-layer" id="designEdges" aria-hidden="true"></svg>
+              <div class="nodes-layer" id="designNodes"></div>
+              <div class="tools canvas-tools">
+                <button type="button" class="tool" id="designZoomOut" title="缩小画布">−</button>
+                <button type="button" class="tool" id="designZoomLabel" title="恢复 100%">100%</button>
+                <button type="button" class="tool" id="designZoomIn" title="放大画布">＋</button>
+                <button type="button" class="tool" id="designFit">适应</button>
+                <span class="tool-sep"></span>
+                <button type="button" class="tool" id="designAddPos">＋ 增设职位</button>
+                <button type="button" class="tool" id="designConnect">⌁ 连接关系</button>
+                <button type="button" class="tool" id="designDelPos">✂ 删除所选</button>
+                <button type="button" class="tool" id="designUndo">↶ 撤销</button>
+              </div>
+            </div>
+            <div class="panel design-issues" id="designIssues"></div>
+          </div>
+          <aside class="panel designer-side" id="designPanel"></aside>
+        </div>
+        <div class="section-head">
+          <h3>我的制度</h3>
+          <span>可应用为全局默认或仅当前对话 · 可导出、导入、删除</span>
+          <button type="button" class="ghost" id="designImport2">导入 JSON</button>
+        </div>
+        <div class="system-grid" id="systemGrid"></div>
+      </section>
+
+      <!-- 04 · 制度模块 -->
+      <section id="institutions" class="view">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">制度 · 法、令、考、赏</div>
+            <h2>可启用的制度</h2>
+            <p>制度决定权力如何运行。每一项开关都会改变朝廷的行为，并在下一案生效。</p>
+          </div>
+        </div>
+        <div class="notice" id="instNotice">正在读取制度…</div>
+        <div class="history-grid" id="instGrid"></div>
+        <div class="section-head">
+          <h3>能力协商</h3>
+          <span>运行时能力清单 · 缺项自动降级并如实说明</span>
+        </div>
+        <div class="panel" id="adapterPanel"></div>
+      </section>
+
+      <!-- 05 · 历代总表 -->
+      <section id="ledger" class="view">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">历代官制 · 一纸观天下</div>
+            <h2>制度总表</h2>
+            <p>从夏商到明清，中央与地方的权力如何排布；当前生效模板对应的朝代高亮。</p>
+          </div>
+        </div>
+        <div id="ledgerHost"></div>
+      </section>
+
+      <!-- 06 · 史官卷宗 -->
+      <section id="archive" class="view">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">史官记录 · 版本与诏令</div>
+            <h2>留痕，方能回测</h2>
+            <p>每次开朝、封驳、弹劾、任命与御批都写入事件流；可回滚，可导出 JSONL。</p>
+          </div>
+        </div>
+        <div class="history-grid">
+          <div id="archiveList"></div>
+          <div id="archiveDetail"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="importModal" class="tz-modal" role="dialog" aria-modal="true" aria-label="导入制度 JSON" hidden>
+  <div class="tz-modal-card">
+    <div class="tz-modal-head">
+      <h3>导入制度 JSON</h3>
+      <button type="button" class="tool" id="importClose" aria-label="关闭导入窗口">✕ 关闭</button>
+    </div>
+    <p class="caption">支持天章导出的单套制度（<code>tianzhang.system</code>）或整套导出包（<code>tianzhang.systems</code>）。可先选择文件，或把 JSON 文本粘贴到下面。</p>
+    <div class="tz-modal-row">
+      <input type="file" id="importFile" accept=".json,application/json" />
+      <label class="check tz-inline-check"><input type="checkbox" id="importOverwrite" /> 同 id 已存在时覆盖（版本 +1）</label>
+    </div>
+    <textarea id="importText" rows="10" placeholder='{ "kind": "tianzhang.system", "system": { "name": "…", "baseTemplate": "san-sheng-liu-bu", ... } }'></textarea>
+    <div class="tz-modal-foot">
+      <span class="tz-modal-hint" id="importHint">导入后会生成新的制度 id；重名会自动加「（导入）」。校验有阻塞项也仍可保存。</span>
+      <div class="tz-modal-actions">
+        <button type="button" class="ghost" id="importCancel">取消</button>
+        <button type="button" class="primary" id="importConfirm">导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="positionModal" class="tz-modal" role="dialog" aria-modal="true" aria-label="增设职位" hidden>
+  <form class="tz-modal-card position-form" id="positionForm">
+    <div class="tz-modal-head">
+      <h3>增设职位</h3>
+      <button type="button" class="tool" id="positionClose" aria-label="关闭增设职位窗口">✕ 关闭</button>
+    </div>
+    <p class="caption">先填写职位资料；创建后仍可在右侧属性面板继续修改名称、主官、职责与权力。</p>
+    <div class="position-grid">
+      <div class="field"><label for="positionName">职位名称</label><input id="positionName" name="name" maxlength="30" placeholder="例如：参议府" required /></div>
+      <div class="field"><label for="positionTitle">主官称谓</label><input id="positionTitle" name="title" maxlength="30" placeholder="例如：参知政事" /></div>
+      <div class="field"><label for="positionHolder">主官姓名</label><input id="positionHolder" name="holderName" maxlength="30" placeholder="例如：苏轼" /></div>
+      <div class="field"><label for="positionDuty">职责说明</label><input id="positionDuty" name="duty" maxlength="120" placeholder="例如：复核方案 · 提出驳议" /></div>
+      <div class="field position-full"><label for="positionPersona">性情与工作方式</label><textarea id="positionPersona" name="persona" rows="2" maxlength="160" placeholder="可选：这位主官的行事风格"></textarea></div>
+    </div>
+    <div class="tz-modal-foot">
+      <span class="tz-modal-hint">默认拥有「承办」权力，创建后可在右侧勾选其他权力。</span>
+      <div class="tz-modal-actions">
+        <button type="button" class="ghost" id="positionCancel">取消</button>
+        <button type="submit" class="primary">创建职位</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
